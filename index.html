@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🔥 (Wingo Prediction) 🔥</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; width: 100%; overflow: hidden; background:#000; font-family: Poppins, sans-serif; }
+
+    /* main website */
+    iframe { width:100%; height:100%; border:0; }
+
+    /* overlay */
+    .overlay {
+      position: fixed;
+      top: 10%;
+      left: 10%;
+      width: 340px;
+      height: 320px;
+      min-width: 200px;
+      min-height: 160px;
+      background: rgba(18,18,18,0.96);
+      color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 6px 30px rgba(255,0,0,0.25);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: top left; /* for scale */
+    }
+
+    /* header (drag handle) */
+    .overlay .hdr {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      padding:8px 10px;
+      background: linear-gradient(90deg, rgba(255,0,0,0.08), rgba(255,0,0,0.02));
+      cursor: grab;
+      user-select: none;
+    }
+    .hdr .title { color:#ff5a5a; font-weight:700; text-shadow:0 0 6px rgba(255,0,0,0.25); font-size:14px; }
+    .hdr .controls { display:flex; gap:6px; align-items:center; }
+
+    .btn {
+      width:30px; height:28px; border-radius:6px; border:1px solid rgba(255,0,0,0.14);
+      background:rgba(0,0,0,0.35); color:#fff; display:flex; align-items:center; justify-content:center;
+      font-weight:700; cursor:pointer; font-size:13px;
+    }
+    .btn:active { transform:scale(.98); }
+
+    /* body */
+    .body {
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      flex:1;
+      overflow:auto;
+    }
+
+    input[type="password"] {
+      width:100%; padding:8px; border-radius:6px; border:1px solid #ff4a4a; background:#000; color:#fff; text-align:center;
+    }
+    .primary {
+      background:#ff2a2a; color:#fff; padding:9px; width:100%; border-radius:8px; border:none; font-weight:700; cursor:pointer;
+    }
+
+    .row { display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .box { padding:6px 8px; border:2px solid #ff4a4a; border-radius:6px; font-weight:700; display:inline-block; min-width:56px; text-align:center; }
+
+    .period { color: #ffd84a; }
+    .big { color: #85d7ff; }
+    .small { color: #ffb56a; }
+    .num { color: #9aff9a; }
+
+    .footer-controls { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:6px; }
+
+    /* visible resize handle */
+    .resize-handle {
+      position: absolute;
+      right:6px;
+      bottom:6px;
+      width:18px;
+      height:18px;
+      border-radius:4px;
+      background: linear-gradient(135deg,#ff5a5a,#ff2a2a);
+      cursor: se-resize;
+      z-index: 10000;
+      box-shadow: 0 4px 12px rgba(255,0,0,0.18);
+    }
+
+    /* small text */
+    .muted { font-size:12px; color:#ddd; }
+
+    /* slider */
+    input[type=range] { width:120px; }
+
+    /* hide scrollbar small screens */
+    .body::-webkit-scrollbar { width:6px; height:6px; }
+    .body::-webkit-scrollbar-thumb { background: rgba(255,0,0,0.2); border-radius:6px; }
+
+    /* collapsed style */
+    .collapsed { height:40px !important; width:180px !important; overflow: visible; }
+    .collapsed .body { display:none; }
+
+    /* responsive */
+    @media (max-width:480px){
+      .overlay { left:6px; top:6px; width:300px; height:360px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- base website -->
+  <iframe src="https://www.amarclub.net/#/register?invitationCode=233621147234"></iframe>
+
+  <!-- overlay -->
+  <div id="overlay" class="overlay" aria-label="Prediction overlay">
+    <div class="hdr" id="hdr">
+      <div class="title">🔥 乂MARUF BHAI乡</div>
+      <div class="controls">
+        <div id="minBtn" class="btn" title="Minimize / Restore">—</div>
+        <div id="sizeSmall" class="btn" title="Small">S</div>
+        <div id="sizeMed" class="btn" title="Medium">M</div>
+        <div id="sizeLarge" class="btn" title="Large">L</div>
+        <div id="lockBtn" class="btn" title="Lock position">🔒</div>
+        <div id="closeBtn" class="btn" title="Close overlay">✕</div>
+      </div>
+    </div>
+
+    <div class="body" id="body">
+      <!-- login -->
+      <div id="loginBox">
+        <div style="text-align:center;margin-bottom:6px;"><span class="muted">Enter Passcode</span></div>
+        <input id="pass" type="password" placeholder="Enter Key">
+        <div style="margin-top:8px"><button class="primary" id="unlock">Unlock</button></div>
+        <div id="err" class="muted" style="color:#ff9d9d;display:none;margin-top:6px;text-align:center;">Wrong Key</div>
+      </div>
+
+      <!-- prediction -->
+      <div id="pred" style="display:none;">
+        <div class="row">
+          <div>PERIOD</div>
+          <div class="box period" id="periodText">--</div>
+        </div>
+        <div class="row">
+          <div>SIGNAL</div>
+          <div class="box" id="signalText">--</div>
+        </div>
+        <div class="row">
+          <div>NUMBERS</div>
+          <div class="box num" id="nums">-- / --</div>
+        </div>
+
+        <div id="live" class="muted" style="margin-top:6px">LIVE UPDATING...</div>
+
+        <div class="footer-controls">
+          <button class="primary" id="predictBtn" style="padding:8px 12px;width:auto;">Predict</button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="muted">Scale</div>
+            <input id="scaleRange" type="range" min="60" max="140" value="100">
+          </div>
+        </div>
+
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="muted">Presets:</div>
+          <button id="presetSmall" class="btn" style="width:auto;padding:6px 8px">Choto</button>
+          <button id="presetMid" class="btn" style="width:auto;padding:6px 8px">Medium</button>
+          <button id="presetBig" class="btn" style="width:auto;padding:6px 8px">Boro</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="resize-handle" id="resizeHandle" title="Drag to resize"></div>
+  </div>
+
+  <script>
+    // ELEMENTS
+    const overlay = document.getElementById('overlay');
+    const hdr = document.getElementById('hdr');
+    const resizeHandle = document.getElementById('resizeHandle');
+
+    const unlock = document.getElementById('unlock');
+    const pass = document.getElementById('pass');
+    const err = document.getElementById('err');
+    const loginBox = document.getElementById('loginBox');
+    const pred = document.getElementById('pred');
+    const predictBtn = document.getElementById('predictBtn');
+    const periodText = document.getElementById('periodText');
+    const signalText = document.getElementById('signalText');
+    const numsText = document.getElementById('nums');
+    const live = document.getElementById('live');
+
+    const minBtn = document.getElementById('minBtn');
+    const lockBtn = document.getElementById('lockBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const sizeSmall = document.getElementById('sizeSmall');
+    const sizeMed = document.getElementById('sizeMed');
+    const sizeLarge = document.getElementById('sizeLarge');
+
+    const scaleRange = document.getElementById('scaleRange');
+    const presetSmall = document.getElementById('presetSmall');
+    const presetMid = document.getElementById('presetMid');
+    const presetBig = document.getElementById('presetBig');
+
+    // STATE
+    let locked = false;
+    let collapsed = false;
+    let dragData = null;
+    let isResizing = false;
+
+    // DRAG (by header)
+    hdr.addEventListener('pointerdown', (e) => {
+      if (locked) return;
+      if (e.target === resizeHandle || e.target.closest('.btn')) return;
+      dragData = {
+        sx: e.clientX,
+        sy: e.clientY,
+        left: overlay.offsetLeft,
+        top: overlay.offsetTop
+      };
+      hdr.setPointerCapture(e.pointerId);
+    });
+    hdr.addEventListener('pointermove', (e) => {
+      if (!dragData) return;
+      const dx = e.clientX - dragData.sx;
+      const dy = e.clientY - dragData.sy;
+      overlay.style.left = (dragData.left + dx) + 'px';
+      overlay.style.top = (dragData.top + dy) + 'px';
+    });
+    hdr.addEventListener('pointerup', () => { dragData = null; });
+
+    // RESIZE (mouse & touch)
+    resizeHandle.addEventListener('pointerdown', (e) => {
+      if (locked) return;
+      isResizing = true;
+      resizeHandle.setPointerCapture(e.pointerId);
+    });
+    document.addEventListener('pointermove', (e) => {
+      if (!isResizing) return;
+      const minW = 200, minH = 120;
+      const newW = Math.max(minW, e.clientX - overlay.offsetLeft);
+      const newH = Math.max(minH, e.clientY - overlay.offsetTop);
+      overlay.style.width = newW + 'px';
+      overlay.style.height = newH + 'px';
+    });
+    document.addEventListener('pointerup', (e) => {
+      if (isResizing) { isResizing = false; resizeHandle.releasePointerCapture(e.pointerId); }
+    });
+
+    // MINIMIZE / RESTORE
+    minBtn.addEventListener('click', () => {
+      collapsed = !collapsed;
+      overlay.classList.toggle('collapsed', collapsed);
+      minBtn.textContent = collapsed ? '+' : '—';
+    });
+
+    // LOCK / UNLOCK
+    lockBtn.addEventListener('click', () => {
+      locked = !locked;
+      lockBtn.textContent = locked ? '🔓' : '🔒';
+      // when locked, change style slightly
+      overlay.style.boxShadow = locked ? '0 6px 12px rgba(0,0,0,0.4)' : '0 6px 30px rgba(255,0,0,0.25)';
+    });
+
+    // CLOSE
+    closeBtn.addEventListener('click', () => overlay.style.display = 'none');
+
+    // QUICK SIZE PRESETS
+    sizeSmall.addEventListener('click', () => { overlay.style.width='260px'; overlay.style.height='200px'; });
+    sizeMed.addEventListener('click', () => { overlay.style.width='340px'; overlay.style.height='320px'; });
+    sizeLarge.addEventListener('click', () => { overlay.style.width='520px'; overlay.style.height='420px'; });
+
+    // Preset textual buttons
+    presetSmall.addEventListener('click', () => { scaleRange.value = 75; applyScale(); });
+    presetMid.addEventListener('click', () => { scaleRange.value = 100; applyScale(); });
+    presetBig.addEventListener('click', () => { scaleRange.value = 130; applyScale(); });
+
+    // SCALE control (changes overlay scale without changing layout)
+    scaleRange.addEventListener('input', applyScale);
+    function applyScale(){
+      const pct = parseInt(scaleRange.value,10) / 100;
+      overlay.style.transform = `scale(${pct})`;
+    }
+    applyScale(); // initial
+
+    // Double-click header to toggle collapse
+    hdr.addEventListener('dblclick', () => {
+      collapsed = !collapsed;
+      overlay.classList.toggle('collapsed', collapsed);
+      minBtn.textContent = collapsed ? '+' : '—';
+    });
+
+    // LOGIN / PREDICTION (keeps your existing API logic)
+    unlock.addEventListener('click', () => {
+      const val = pass.value || '';
+      if (val === 'MARUF') {
+        err.style.display = 'none';
+        loginBox.style.display = 'none';
+        pred.style.display = 'block';
+        fetchPrediction();
+      } else {
+        err.style.display = 'block';
+      }
+    });
+
+    // simple demo prediction logic with API call (keeps your request template)
+    const API_URL = 'https://api.bdg88zf.com/api/webapi/GetGameIssue';
+    const REQUEST_DATA = {
+      typeId: 1, language: 0,
+      random: "e7fe6c090da2495ab8290dac551ef1ed",
+      signature: "1F390E2B2D8A55D693E57FD905AE73A7",
+      timestamp: 1723726679
+    };
+    let periodResults = {};
+
+    function fetchPrediction(){
+      fetch(API_URL, {
+        method:'POST',
+        headers: {'Content-Type':'application/json;charset=UTF-8'},
+        body: JSON.stringify(REQUEST_DATA)
+      })
+      .then(r=>r.json())
+      .then(data=>{
+        if (data && data.data) {
+          const issueNumber = data.data.issueNumber || 'Unknown';
+          if (!periodResults[issueNumber]) {
+            const n1 = Math.floor(Math.random()*10);
+            const n2 = (n1 + 3) % 10;
+            const sum = (issueNumber+'').split('').reduce((a,c)=>a+ (parseInt(c)||0), 0);
+            const bigSmall = (sum % 2 === 0) ? 'Big' : 'Small';
+            periodResults[issueNumber] = { bigSmall, nums: `${n1}/${n2}` };
+          }
+          const { bigSmall, nums } = periodResults[issueNumber];
+          periodText.textContent = issueNumber;
+          signalText.textContent = bigSmall;
+          signalText.className = 'box ' + (bigSmall.toLowerCase());
+          numsText.textContent = nums;
+          live.textContent = '✅ LIVE DATA UPDATED!';
+        } else {
+          live.textContent = '⚠️ ERROR: no data';
+        }
+      })
+      .catch(err=>{
+        console.error(err);
+        live.textContent = '⚠️ ERROR (network)';
+      });
+    }
+
+    predictBtn.addEventListener('click', fetchPrediction);
+    setInterval(fetchPrediction, 10000); // update every 10s
+
+    // keep overlay within viewport on window resize
+    window.addEventListener('resize', () => {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const r = overlay.getBoundingClientRect();
+      if (r.right > vw) overlay.style.left = Math.max(6, vw - r.width - 6) + 'px';
+      if (r.bottom > vh) overlay.style.top = Math.max(6, vh - r.height - 6) + 'px';
+    });
+  </script>
+</body>
+</html>
